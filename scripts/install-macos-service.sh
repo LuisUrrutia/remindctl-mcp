@@ -10,7 +10,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SERVICE_LABEL="${SERVICE_LABEL:-com.remindctl.mcp}"
 BIND_ADDR="${BIND_ADDR:-127.0.0.1:8787}"
 AUTH_REQUIRED="${AUTH_REQUIRED:-true}"
-REMINDCTL_BIN="${REMINDCTL_BIN:-remindctl}"
+REMINDCTL_BIN="${REMINDCTL_BIN:-}"
 REMINDCTL_READ_TIMEOUT_SECS="${REMINDCTL_READ_TIMEOUT_SECS:-60}"
 REMINDCTL_WRITE_TIMEOUT_SECS="${REMINDCTL_WRITE_TIMEOUT_SECS:-20}"
 API_KEY="${API_KEY:-}"
@@ -32,6 +32,24 @@ fi
 
 if ! command -v launchctl >/dev/null 2>&1; then
 	echo "error: launchctl is required" >&2
+	exit 1
+fi
+
+if [[ -z "$REMINDCTL_BIN" ]]; then
+	if ! REMINDCTL_BIN="$(type -P remindctl)"; then
+		echo "error: remindctl is required and must be on PATH during install" >&2
+		exit 1
+	fi
+elif [[ "$REMINDCTL_BIN" != */* ]]; then
+	REMINDCTL_NAME="$REMINDCTL_BIN"
+	if ! REMINDCTL_BIN="$(type -P "$REMINDCTL_NAME")"; then
+		echo "error: REMINDCTL_BIN command not found on PATH: $REMINDCTL_NAME" >&2
+		exit 1
+	fi
+fi
+
+if [[ ! -x "$REMINDCTL_BIN" ]]; then
+	echo "error: remindctl binary is not executable at $REMINDCTL_BIN" >&2
 	exit 1
 fi
 

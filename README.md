@@ -65,6 +65,10 @@ If you have many reminders, set a higher read timeout:
 API_KEY="change-me" AUTH_REQUIRED=true BIND_ADDR=127.0.0.1:8787 REMINDCTL_READ_TIMEOUT_SECS=60 ./scripts/install-macos-service.sh
 ```
 
+The installer resolves `REMINDCTL_BIN` to an absolute path before writing the
+`launchd` plist, so the service does not depend on your interactive shell
+`PATH`.
+
 Then verify:
 
 ```bash
@@ -88,7 +92,7 @@ Optional variables:
 - `BIND_ADDR` (default: `127.0.0.1:8787`)
 - `AUTH_REQUIRED` (default: `true`)
 - `API_KEY` (required when `AUTH_REQUIRED=true`)
-- `REMINDCTL_BIN` (default: `remindctl`)
+- `REMINDCTL_BIN` (default: resolve `remindctl` from your current `PATH` at install time)
 - `REMINDCTL_READ_TIMEOUT_SECS` (default: `60` in installer)
 - `REMINDCTL_WRITE_TIMEOUT_SECS` (default: `20` in installer)
 
@@ -100,7 +104,8 @@ Uninstall:
 
 ### Manual setup (if you prefer)
 
-Install the binary into `~/.cargo/bin`, then point the service to that stable path.
+Install the binary into `~/.cargo/bin`, then point the service to stable,
+absolute paths.
 
 1) Build + install/update the binary:
 
@@ -139,7 +144,7 @@ mkdir -p ~/.openclaw/logs
     <key>API_KEY</key>
     <string>change-me</string>
     <key>REMINDCTL_BIN</key>
-    <string>remindctl</string>
+    <string>/opt/homebrew/bin/remindctl</string>
   </dict>
 
   <key>RunAtLoad</key>
@@ -195,6 +200,7 @@ launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.remindctl.mcp.plist
 Notes:
 
 - Replace `YOUR_USER` and `API_KEY` before loading.
+- Use an absolute `REMINDCTL_BIN` path in the plist because `launchd` usually does not inherit your shell `PATH`.
 - After code updates, run `cargo install --path . --locked --force` and then `launchctl kickstart -k ...`.
 - Prefer `AUTH_REQUIRED=true` for any non-localhost exposure.
 - `LaunchAgents` run in the logged-in user session, which is usually what you want for Reminders access.
